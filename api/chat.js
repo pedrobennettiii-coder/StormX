@@ -7,11 +7,23 @@ export default async function handler(req, res) {
   }
 
   try {
-    const apiKey = process.env.CLIENT_KEY;
+    // Get and validate the Gemini API key
+    const apiKey = process.env.CLIENT_KEY?.trim();
 
     if (!apiKey) {
       return res.status(500).json({
-        error: "Missing CLIENT_KEY environment variable in Vercel."
+        error: "CLIENT_KEY is missing from Vercel."
+      });
+    }
+
+    if (
+      apiKey.includes("Your Google AI Studio API key") ||
+      apiKey.includes("Key: CLIENT_KEY") ||
+      apiKey.includes("Environment:") ||
+      /[\r\n]/.test(apiKey)
+    ) {
+      return res.status(500).json({
+        error: "CLIENT_KEY contains setup instructions or invalid characters. Replace its value in Vercel with your actual Google AI Studio API key."
       });
     }
 
@@ -31,10 +43,11 @@ export default async function handler(req, res) {
 
     if (message.length > 20000) {
       return res.status(400).json({
-        error: "Message is too long. Please shorten it."
+        error: "Message is too long."
       });
     }
 
+    // Connect to Google Gemini
     const googleResponse = await fetch(
       "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
       {
@@ -46,16 +59,18 @@ export default async function handler(req, res) {
         body: JSON.stringify({
           systemInstruction: {
             parts: [{
-              text: "You are StormX, a helpful, intelligent personal AI assistant. Give clear, thoughtful and useful answers."
+              text: "You are StormX, an intelligent, helpful, capable personal AI assistant. Provide thoughtful, detailed, accurate and useful responses. Be conversational and adaptable."
             }]
           },
           contents: [{
             role: "user",
-            parts: [{ text: message.trim() }]
+            parts: [{
+              text: message.trim()
+            }]
           }],
           generationConfig: {
             temperature: 0.7,
-            maxOutputTokens: 2048
+            maxOutputTokens: 4096
           }
         })
       }
@@ -64,13 +79,11 @@ export default async function handler(req, res) {
     const result = await googleResponse.json();
 
     if (!googleResponse.ok) {
-      const googleError = result.error?.message ||
-        "Google Gemini returned an error.";
-
-      console.error("Gemini API error:", googleError);
+      console.error("Gemini API returned status:", googleResponse.status);
 
       return res.status(502).json({
-        error: "Gemini error: " + googleError
+        error: "Gemini API error: " +
+          (result.error?.message || "Unknown Google API error.")
       });
     }
 
@@ -81,17 +94,18 @@ export default async function handler(req, res) {
 
     if (!reply) {
       return res.status(502).json({
-        error: "Gemini returned no text. Check the model response."
+        error: "Gemini returned no text."
       });
     }
 
     return res.status(200).json({
-      reply: reply,
-      model: "gemini-2.5-flash"
+      reply,
+      model: "gemini-2.5-flash",
+      status: "success"
     });
 
   } catch (error) {
-    console.error("StormX server error:", error.message);
+    console.error("StormX backend error:", error.message);
 
     return res.status(500).json({
       error: "StormX server error: " + error.message
