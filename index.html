@@ -207,7 +207,8 @@ function respond(text){
  if(t.includes('thank'))
  return 'You’re welcome! What shall we explore next?';
  return 'I received your message: "'+text+'". I am currently running in prototype mode. A connection to an actual AI model will be our next major upgrade.';
-}async function sendMessage(){
+}
+async function sendMessage(){
 const input=document.getElementById('messageInput');
 const text=input.value.trim();
 if(!text)return;
