@@ -209,15 +209,46 @@ function respond(text){
  return 'I received your message: "'+text+'". I am currently running in prototype mode. A connection to an actual AI model will be our next major upgrade.';
 }
 function sendMessage(){
- const input=document.getElementById('messageInput');
- const text=input.value.trim();
- if(!text)return;
- addMessage(text,'user');
- input.value='';
- setTimeout(()=>addMessage(respond(text),'bot'),300);
+
+  const input = document.getElementById('messageInput');
+  const text = input.value.trim();
+
+  if (!text) return;
+
+  addMessage(text, 'user');
+  input.value = '';
+
+  const button = document.querySelector('button.send');
+  button.disabled = true;
+  button.textContent = 'Thinking...';
+
+  try {
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ message: text })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'AI connection failed.');
+    }
+
+    addMessage(data.reply, 'bot');
+
+  } catch (error) {
+    addMessage(
+      'I encountered a connection problem: ' + error.message,
+      'bot'
+    );
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Send';
+  }
 }
-document.getElementById('messageInput').addEventListener('keydown',e=>{
- if(e.key==='Enter')sendMessage();
 });
 </script>
 </body>
