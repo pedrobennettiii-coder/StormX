@@ -5,102 +5,220 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#100b1c">
-<title>StormX</title>
+<title>StormX | AI Command Center</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: #100b1c;
-  color: #f5f0ff;
-  font-family: Arial, sans-serif;
+:root {
+ --bg:#100b1c;--panel:#1c1429;--panel2:#251a36;
+ --purple:#b58aff;--text:#f5efff;--muted:#a99bbd;
+ --border:#403052;
 }
-header {
-  padding: 24px;
-  border-bottom: 1px solid #34234b;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,sans-serif;min-height:100vh;
 }
-.logo {
-  font-size: 27px;
-  font-weight: bold;
-  color: #c7a2ff;
-  letter-spacing: 2px;
+header{
+ height:68px;padding:0 20px;border-bottom:1px solid var(--border);
+ display:flex;align-items:center;justify-content:space-between;
+ position:sticky;top:0;background:#100b1c;z-index:5;
 }
-.status {
-  color: #b99be9;
-  font-size: 12px;
+.logo{font-size:25px;font-weight:800;letter-spacing:3px;color:var(--purple)}
+.online{font-size:11px;color:#9de5bb}
+.layout{display:flex;min-height:calc(100vh - 68px)}
+aside{
+ width:220px;padding:22px 14px;border-right:1px solid var(--border);
+ flex-shrink:0;
 }
-main {
-  max-width: 850px;
-  margin: 65px auto;
-  padding: 20px;
-  text-align: center;
+.section-label{font-size:10px;color:var(--muted);letter-spacing:2px;margin:20px 10px 10px}
+.nav{
+ display:block;width:100%;text-align:left;padding:13px 12px;
+ margin:4px 0;background:transparent;border:0;border-radius:9px;
+ color:#c9bdd9;font-size:14px;cursor:pointer;
 }
-h1 {
-  font-size: clamp(38px, 8vw, 65px);
-  margin-bottom: 12px;
+.nav.active,.nav:hover{background:var(--panel2);color:var(--purple)}
+main{flex:1;min-width:0;padding:32px 22px;max-width:1050px;margin:auto;width:100%}
+.welcome{margin-bottom:25px}
+h1{font-size:clamp(27px,5vw,39px);margin:0 0 9px}
+h1 span{color:var(--purple)}
+.subtitle{color:var(--muted);line-height:1.6;font-size:14px}
+.panel{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:15px;padding:20px;margin-bottom:18px;
 }
-h1 span { color: #b58aff; }
-.subtitle {
-  color: #b9adc9;
-  font-size: 17px;
-  line-height: 1.7;
+.panel-title{font-size:15px;font-weight:bold;margin-bottom:15px}
+#chat{
+ height:340px;overflow-y:auto;display:flex;flex-direction:column;
+ gap:13px;padding:8px 2px;
 }
-.panel {
-  margin-top: 40px;
-  padding: 30px;
-  background: #1c1429;
-  border: 1px solid #483264;
-  border-radius: 18px;
-  text-align: left;
+.message{max-width:88%;padding:12px 14px;border-radius:12px;font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot{background:var(--panel2);align-self:flex-start}
+.user{background:#593c80;align-self:flex-end}
+.sender{display:block;font-size:10px;color:var(--purple);margin-bottom:5px}
+.input-row{display:flex;gap:9px;margin-top:14px}
+input{
+ flex:1;min-width:0;background:#100b1c;color:white;
+ border:1px solid var(--border);border-radius:9px;padding:14px;
+ font-size:14px;outline:none;
 }
-.panel h2 { color: #c7a2ff; }
-.panel p { color: #c3b8d1; line-height: 1.6; }
-button {
-  margin-top: 15px;
-  padding: 13px 24px;
-  border: 0;
-  border-radius: 9px;
-  background: #a879ed;
-  color: #160d22;
-  font-size: 15px;
-  font-weight: bold;
-  cursor: pointer;
+input:focus{border-color:var(--purple)}
+button.send,.action{
+ background:var(--purple);color:#180e27;border:0;border-radius:9px;
+ padding:12px 17px;font-weight:bold;cursor:pointer;
 }
-button:hover { background: #c4a0ff; }
-footer {
-  text-align: center;
-  padding: 30px;
-  color: #837493;
-  font-size: 12px;
+button:active{opacity:.8}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:13px;padding:17px;cursor:pointer;
+}
+.tile:hover{border-color:var(--purple)}
+.tile .emoji{font-size:23px;margin-bottom:10px}
+.tile strong{display:block;font-size:14px;margin-bottom:6px}
+.tile p{font-size:12px;color:var(--muted);line-height:1.5;margin:0}
+.view{display:none}
+.view.active{display:block}
+footer{text-align:center;color:#766987;font-size:11px;padding:25px}
+@media(max-width:650px){
+ .layout{display:block}
+ aside{width:100%;display:flex;overflow-x:auto;padding:9px;border-right:0;border-bottom:1px solid var(--border);gap:5px}
+ .section-label{display:none}
+ .nav{width:auto;white-space:nowrap;font-size:12px;padding:11px}
+ main{padding:23px 14px}
+ #chat{height:320px}
 }
 </style>
 </head>
 <body>
 <header>
-  <div class="logo">STORMX</div>
-  <div class="status">● SYSTEM INITIALIZING</div>
+ <div class="logo">STORMX</div>
+ <div class="online">● SYSTEM ONLINE</div>
 </header>
+
+<div class="layout">
+<aside>
+ <div class="section-label">COMMAND CENTER</div>
+ <button class="nav active" onclick="showView('assistant',this)">✧ AI Assistant</button>
+ <button class="nav" onclick="showView('creative',this)">🎨 Creative Studio</button>
+ <button class="nav" onclick="showView('research',this)">⌕ Research Center</button>
+ <button class="nav" onclick="showView('personal',this)">◈ Personal Hub</button>
+ <button class="nav" onclick="showView('automation',this)">⚡ Automation</button>
+ <div class="section-label">SYSTEM</div>
+ <button class="nav" onclick="showView('about',this)">⚙ About StormX</button>
+</aside>
+
 <main>
-  <h1>Welcome to <span>StormX</span></h1>
-  <p class="subtitle">
-    Intelligence. Creativity. Possibility.<br>
-    Your personal digital command center.
-  </p>
-  <div class="panel">
-    <h2>Your StormX Journey Begins</h2>
-    <p>
-      This is the foundation of StormX.
-      Your workspace is being created.
-    </p>
-    <p id="message">System standing by.</p>
-    <button onclick="document.getElementById('message').textContent='StormX is online. Welcome aboard!'">
-      Initialize StormX
-    </button>
+<section id="assistant" class="view active">
+ <div class="welcome">
+  <h1>Your world. <span>Your intelligence.</span></h1>
+  <div class="subtitle">Welcome to StormX. Your personal digital command center.</div>
+ </div>
+ <div class="panel">
+  <div class="panel-title">✧ StormX AI Assistant</div>
+  <div id="chat" aria-live="polite">
+   <div class="message bot"><span class="sender">STORMX</span>Hello! I'm your StormX assistant. I'm ready to help you explore ideas, plan projects, answer basic questions and organize your thoughts. What would you like to work on?</div>
   </div>
+  <div class="input-row">
+   <input id="messageInput" placeholder="Talk to StormX..." autocomplete="off">
+   <button class="send" onclick="sendMessage()">Send</button>
+  </div>
+  <div style="font-size:10px;color:#897b9a;margin-top:10px">Initial prototype · Built-in responses · No AI subscription connected</div>
+ </div>
+ <div class="panel">
+  <div class="panel-title">Explore StormX</div>
+  <div class="grid">
+   <div class="tile" onclick="showView('creative')"><div class="emoji">🎨</div><strong>Creative Studio</strong><p>Ideas, writing and creative projects.</p></div>
+   <div class="tile" onclick="showView('research')"><div class="emoji">🔎</div><strong>Research Center</strong><p>Explore topics and organize discoveries.</p></div>
+   <div class="tile" onclick="showView('personal')"><div class="emoji">◈</div><strong>Personal Hub</strong><p>Your projects, goals and plans.</p></div>
+   <div class="tile" onclick="showView('automation')"><div class="emoji">⚡</div><strong>Automation</strong><p>Plan smarter digital workflows.</p></div>
+  </div>
+ </div>
+</section>
+
+<section id="creative" class="view">
+ <h1>Creative <span>Studio</span></h1>
+ <p class="subtitle">A home for your creative ideas and projects.</p>
+ <div class="panel"><h3>Creative workspace</h3><p>Coming next: writing tools, brainstorming, image creation connections and design workflows.</p></div>
+</section>
+
+<section id="research" class="view">
+ <h1>Research <span>Center</span></h1>
+ <p class="subtitle">A place to investigate, compare and discover.</p>
+ <div class="panel"><h3>Research workspace</h3><p>Coming next: research organization, source tracking, summaries and analysis.</p></div>
+</section>
+
+<section id="personal" class="view">
+ <h1>Personal <span>Hub</span></h1>
+ <p class="subtitle">Your personal goals, ideas and projects in one place.</p>
+ <div class="panel"><h3>Personal workspace</h3><p>Coming next: project lists, goals, notes and saved conversations.</p></div>
+</section>
+
+<section id="automation" class="view">
+ <h1>Automation <span>Center</span></h1>
+ <p class="subtitle">Make repetitive digital work easier.</p>
+ <div class="panel"><h3>Workflow workspace</h3><p>Coming next: task planning, workflow design and automation integrations.</p></div>
+</section>
+
+<section id="about" class="view">
+ <h1>About <span>StormX</span></h1>
+ <div class="panel">
+  <h3>Your digital command center</h3>
+  <p>StormX is an independent personal AI platform in development.</p>
+  <p>Version 1.0 · Interface prototype</p>
+  <p>Designed for desktop and mobile.</p>
+ </div>
+</section>
 </main>
+</div>
 <footer>STORMX © 2026 · YOUR DIGITAL WORLD</footer>
+
+<script>
+function showView(id,button){
+ document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
+ if(button)button.classList.add('active');
+}
+function addMessage(text,type){
+ const chat=document.getElementById('chat');
+ const div=document.createElement('div');
+ div.className='message '+type;
+ const sender=document.createElement('span');
+ sender.className='sender';
+ sender.textContent=type==='user'?'YOU':'STORMX';
+ div.appendChild(sender);
+ div.appendChild(document.createTextNode(text));
+ chat.appendChild(div);
+ chat.scrollTop=chat.scrollHeight;
+}
+function respond(text){
+ const t=text.toLowerCase();
+ if(t.includes('hello')||t.includes('hi '))
+ return 'Hello! Good to hear from you. What would you like to accomplish today?';
+ if(t.includes('stormx'))
+ return 'StormX is your personal digital command center. We are building it one capability at a time.';
+ if(t.includes('help'))
+ return 'I can respond to basic prompts in this prototype. Try asking me about planning, creativity, projects or ideas.';
+ if(t.includes('plan')||t.includes('goal'))
+ return 'Let’s break your goal into manageable steps. First, describe what you want to accomplish and we can outline a plan.';
+ if(t.includes('idea')||t.includes('creative'))
+ return 'Let your imagination run. Describe your idea, and we can start developing its concept, purpose and possibilities.';
+ if(t.includes('who are you'))
+ return 'I am the built-in StormX assistant prototype. A more advanced AI connection is planned for a future development step.';
+ if(t.includes('thank'))
+ return 'You’re welcome! What shall we explore next?';
+ return 'I received your message: "'+text+'". I am currently running in prototype mode. A connection to an actual AI model will be our next major upgrade.';
+}
+function sendMessage(){
+ const input=document.getElementById('messageInput');
+ const text=input.value.trim();
+ if(!text)return;
+ addMessage(text,'user');
+ input.value='';
+ setTimeout(()=>addMessage(respond(text),'bot'),300);
+}
+document.getElementById('messageInput').addEventListener('keydown',e=>{
+ if(e.key==='Enter')sendMessage();
+});
+</script>
 </body>
 </html>
